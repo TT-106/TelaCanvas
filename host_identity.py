@@ -17,7 +17,7 @@ def identity(here: Path) -> dict[str, str]:
     # identify an old Python process as if it were running the new modules.
     here = here.resolve()
     build = hashlib.sha256()
-    for pattern in ("*.py", "js/*.js", "*.css", "index.html", "icons.js", "requirements.txt", "requirements-win.lock"):
+    for pattern in ("*.py", "js/*.js", "*.css", "index.html", "icons.js", "liquid.js", "requirements.txt", "requirements-win.lock"):
         for file in sorted(here.glob(pattern)):
             if file.is_file() and not file.is_symlink():
                 build.update(file.relative_to(here).as_posix().encode("utf8") + b"\0")

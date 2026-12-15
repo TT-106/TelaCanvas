@@ -100,7 +100,7 @@ workspace/
 
 ## 开发
 
-页面使用原生 HTML、CSS 与浏览器原生 ES Modules（`js/*.js`），画布服务由单一 Python 宿主进程（`server.py`）同进程承载主接口（17888）与 Studio 原生设置 iframe 代理（17891）。已包含 Lucide 图标及其授权声明，见 [LUCIDE-LICENSE.txt](LUCIDE-LICENSE.txt)。
+画布节点、连线和平移缩放由原生 ES 模块（`js/*.js`）处理。浮动工具和弹窗控件使用 React 19 与 [Liquid Glass](https://liquidglass.onemorethink.dev/)。画布服务由单一 Python 宿主进程（`server.py`）同进程承载主接口（17888）与 Studio 原生设置 iframe 代理（17891）。已包含 Lucide 图标及其授权声明，见 [LUCIDE-LICENSE.txt](LUCIDE-LICENSE.txt)。
 
 本地可离线运行 Python 与 Node.js 自动化测试套件：
 
@@ -109,7 +109,13 @@ workspace/
 node --test tests/js/*.test.mjs
 ```
 
-完整门禁使用 Node.js 22.14 及以上版本、Chrome 和已安装 requirements.txt 的 Python 环境。在仓库根目录执行 `npm ci` 和 `npm run check`。默认使用本地 .venv，也可用 TELA_PYTHON 指定解释器。门禁检查 lint、JS 存量类型问题、单测与覆盖率、Python 编译、真实宿主隔离恢复、模拟生成和节点缩放。浏览器记录按次保存在 tests/e2e/artifacts/。历史对照需要 Git 对象 5d43e7f，浅克隆可以设置 TELA_E2E_BASELINE_ROOT 指向该版本。
+### 修改 Liquid Glass 界面
+
+直接启动画布或使用便携包无需 Node.js。开发时运行 `npm ci`，修改 `ui/main.tsx` 或 `ui/glass.css` 后执行 `npm run build`，刷新画布即可查看。构建使用 Vite 和 Tailwind CSS v4。分发时随源码保留生成的 `liquid.js`、`liquid.css`、`UI-LICENSES.txt` 及上游授权 `LIQUID-GLASS-LICENSE.txt`。打包脚本读取指定 Git 版本里的文件。
+
+`ui/components/liquid-glass/` 原样来自 [上游 ce60ac1](https://github.com/bilalgursen/liquid-glass/tree/ce60ac1563d41a28db965233eeb793e6608b7774/src/components/liquid-glass)。集成逻辑放在目录外，两个 `@ui-sdk` 包均锁定 `0.1.0-beta.13`。设置页保留原生下拉框与键盘操作，选中页签使用 GlassLayer 绘制。浏览器缺少 WebGL2 时保留 CSS 外观。
+
+完整门禁使用 Node.js 22.14 及以上版本、Chrome 和已安装 requirements.txt 的 Python 环境。在仓库根目录执行 `npm ci` 和 `npm run check`。默认使用本地 .venv，也可用 TELA_PYTHON 指定解释器。门禁检查前端构建、lint、React 类型、JS 存量类型问题、玻璃绘制与无 WebGL 回退、单测与覆盖率、Python 编译、真实宿主隔离恢复、模拟生成和节点缩放。浏览器记录按次保存在 tests/e2e/artifacts/。历史对照需要 Git 对象 5d43e7f，浅克隆可以设置 TELA_E2E_BASELINE_ROOT 指向该版本。
 
 性能和媒体专项在独立浏览器或临时目录执行。可用 `node tests/e2e/creation-chain.mjs` 检查从 Mie 预览到高清重建、SeedVR2、刷新、剪辑与导出。该检查使用模拟服务和 FFmpeg 测试视频，不调用模型。测量画布性能时先将 M1 版本检出到独立目录，以下用 `$base` 表示该目录。画布测量分开串行运行，保留两份原始数据。媒体专项需要本机 FFmpeg 和 FFprobe。
 

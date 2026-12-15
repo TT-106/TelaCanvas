@@ -54,6 +54,8 @@ STATIC_ROOT_FILES = frozenset(
         "/shell-ui.css",
         "/inspector.css",
         "/icons.js",
+        "/liquid.js",
+        "/liquid.css",
     }
 )
 JS_MODULE_PATTERN = re.compile(r"^/js/([a-z0-9-]+\.js)$")

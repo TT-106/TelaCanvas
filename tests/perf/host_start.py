@@ -37,7 +37,7 @@ def measure():
     with tempfile.TemporaryDirectory(prefix="Tela 计时 ") as tmp:
         folder = Path(tmp) / "测试 画布"
         folder.mkdir()
-        for pattern in ("*.py", "*.css", "index.html", "icons.js", "requirements.txt", "requirements-win.lock"):
+        for pattern in ("*.py", "*.css", "index.html", "icons.js", "liquid.js", "requirements.txt", "requirements-win.lock"):
             for path in ROOT.glob(pattern):
                 shutil.copy2(path, folder)
         shutil.copytree(ROOT / "js", folder / "js")

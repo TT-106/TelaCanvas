@@ -7,6 +7,7 @@
 //   TELA_E2E_BASELINE_PORT=18778     baseline mock host port
 
 import { createMockHost } from "./mock-host.mjs";
+import { runGlassSuite } from "./glass.spec.mjs";
 import { runInspectorSuite } from "./inspector.spec.mjs";
 import { runHistorySuite } from "./history.spec.mjs";
 import { runImportRetrySuite } from "./import-retry.spec.mjs";
@@ -48,7 +49,7 @@ let storage;
 let visual;
 try {
   existing = { cases: 0, assertions: 0 };
-  for (const suite of [runShellUiSuite, runDockSuite, runInspectorSuite, runServiceSuite, runCreationSuite, runHistorySuite, runImportRetrySuite, runTakeCompareSuite, runWorkspaceSuite, runPreferencesSuite, runJobFeedbackSuite,
+  for (const suite of [runGlassSuite, runShellUiSuite, runDockSuite, runInspectorSuite, runServiceSuite, runCreationSuite, runHistorySuite, runImportRetrySuite, runTakeCompareSuite, runWorkspaceSuite, runPreferencesSuite, runJobFeedbackSuite,
     runRenderingSuite, runWriterSuite, runSubmissionSuite, runSnapshotSuite, runRecoverySuite, runCanvasUiSuite]) {
     const { cases, assertions } = await suite({ base, chromePath });
     if (!(cases > 0 && assertions > 0)) throw Error(suite.name + " 没有返回用例或断言");

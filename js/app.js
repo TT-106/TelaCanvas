@@ -1,3 +1,4 @@
+import * as glass from "../liquid.js";
 // TelaCanvas ESM View & Wiring Layer.
 // Zero inline event handlers, zero global window function leaks.
 // All pure graph math, engine adapters, and director batch logic live in deep modules.
@@ -130,6 +131,8 @@ import {
   markSyncUnknown,
 } from "./job-tracker.js";
 
+const writer = await acquireBoardWriter(navigator.locks);
+glass.mountShell();
 const $ = (s) => document.querySelector(s);
 const panel = $("aside");
 const view = $("main");
@@ -175,8 +178,7 @@ let toastTimer;
 function toast(msg) {
   const elToast = $("#toast");
   delete elToast.dataset.importNotice;
-  elToast.textContent = msg;
-  elToast.hidden = false;
+  glass.notify(elToast, msg);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     elToast.hidden = true;
@@ -236,7 +238,6 @@ function writePref(key, value) {
 }
 
 const boardStorage = safeStorage || createBlockedStorage();
-const writer = await acquireBoardWriter(navigator.locks);
 let paused = writer.reason;
 const archive = new BoardArchive(boardStorage);
 let loadResult = archive.result;
@@ -871,14 +872,19 @@ function show(title, html, isBoards = false) {
   panel.classList.remove("matrix", "historyView", "dockHistory", "library", "editor", "expanded");
   panel.classList.toggle("boards", isBoards);
   panel.hidden = false;
-  panel.innerHTML = `<div class="title">${esc(title)}<div class="sp"></div><button aria-label="关闭侧栏" data-action="close-panel">${icon("x")}</button></div>${html}`;
+  glass.disposeControls(panel);
+  panel.innerHTML = `<div class="title" data-island></div>${html}`;
+  glass.dialogTitle(panel.firstElementChild, title, true);
   panel.scrollTop = 0;
   icons();
 }
 
 function modalStart(id, title, html) {
   const d = $("#" + id);
-  d.innerHTML = `<div class="title"${id === "archiveDialog" ? ' id="archiveTitle"' : ""}>${esc(title)}<div class="sp"></div><button aria-label="关闭" data-action="close-dialog">${icon("x")}</button></div>${html}`;
+  glass.disposeControls(d);
+  d.innerHTML = `<div class="title" data-island${id === "archiveDialog" ? ' id="archiveTitle"' : ""}></div>${html}`;
+  glass.dialogTitle(d.firstElementChild, title);
+  glass.fields(d);
   icons();
   if (!d.open) d.showModal();
   return d;
@@ -905,12 +911,14 @@ function positionPicker() {
   nodePicker.style.top = Math.max(gap, Math.min(top, innerHeight - nodePicker.offsetHeight - gap)) + "px";
 }
 
+function pickerItem(key) {
+  return { key, label: names[key], icon: glyph[key] || "box" };
+}
 nodePicker.addEventListener("beforetoggle", event => {
   if (event.newState !== "open") return;
   dismissChoices();
   togglePositions(false);
-  nodePicker.innerHTML = Object.keys(names)
-    .map(k => actionBtn("insert-node", names[k], glyph[k] || "box", { arg: k })).join("");
+  glass.renderPicker(nodePicker, Object.keys(names).map(pickerItem));
   icons();
   nodePicker.firstElementChild.autofocus = true;
   requestAnimationFrame(() => {
@@ -2291,9 +2299,8 @@ function nodeMenu(e, source = null, reverse = false) {
     (k) => !source || (reverse ? isAllowedConnection({ k }, source.k) : isAllowedConnection(source, k)),
   );
   pendingMenu = { ...boardPoint(viewPoint(e)), source, reverse };
-  choices.innerHTML =
-    `<small>${!source ? "添加节点" : reverse ? "添加并连接上游" : "添加并连接下游"}</small>` +
-    keys.map((k) => actionBtn("place-node", names[k], glyph[k] || "box", { arg: k })).join("");
+  glass.renderPicker(choices, keys.map(pickerItem),
+    !source ? "添加节点" : reverse ? "添加并连接上游" : "添加并连接下游");
   choices.hidden = false;
   icons();
   choices.style.left = Math.max(8, Math.min(innerWidth - choices.offsetWidth - 8, x + 6)) + "px";
@@ -3273,6 +3280,7 @@ function studioPanel(mode) {
   );
   d.onclose = () => {
     if (d.open) return;
+    glass.disposeControls(d);
     d.replaceChildren();
     syncServices();
   };
@@ -3298,9 +3306,7 @@ function preferences() {
   const preferencesDialog = modalStart(
     "preferences",
     "全局设置",
-    `<div class="prefTabs" role="tablist" aria-label="设置分类">${["外观", "提示词模型", "Tela Studio", "环境安装"]
-      .map((label, i) => `<button role="tab" id="settingsTab${i}" data-action="pref-tab" data-arg="${i}">${label}</button>`)
-      .join("")}</div>
+    `<div class="prefTabs" data-island role="tablist" aria-label="设置分类"></div>
     <section id="appearance"><label for="scheme">明暗模式</label><select id="scheme" data-change="set-theme">${optionsHtml({ system: "跟随系统", light: "白天", dark: "黑夜" }, readPref("themeChoice") || "system")}</select>
     <label>主题皮肤</label><div class="swatches skins">${Object.entries(PALETTES)
       .slice(4)
@@ -3328,6 +3334,7 @@ function preferences() {
     <section hidden id="provider"></section>
     <section hidden><div id="modelCheck"></div><div id="studioOfflineHint" class="studioHint" hidden><span>未检测到 Tela Studio。安装入口在「环境安装」页签，内置 Studio 0.4.15。</span><button data-action="open-setup-tab">去「环境安装」</button></div><div class="studioActions">${actionBtn("prefs-studio-settings", "完整原生设置", "settings")}${actionBtn("prefs-studio-models", "模型下载与管理", "download")}${actionBtn("prefs-memory", "释放内存与显存", "cpu")}${actionBtn("prefs-services", "服务与同步", "server")}</div><p>设置和下载直接使用本机的 Tela Studio，保存后与画布共用。下载完成后自动刷新工作流模型列表。</p></section><section hidden id="setupPanel"></section>`,
   );
+  glass.settingsTabs($(".prefTabs"));
   preferencesDialog.setAttribute("aria-label", "全局设置");
   const tabs = preferencesDialog.querySelectorAll('[role="tab"]');
   preferencesDialog.querySelectorAll(":scope > section").forEach((panel, i) => {
@@ -3437,6 +3444,7 @@ function providerType(cfg) {
 async function loadProvider() {
   const box = $("#provider");
   if (box.contains(document.activeElement)) $("#settingsTab1").focus();
+  glass.disposeControls(box);
   box.textContent = "读取中…";
   try {
     // A reopened dialog can read the previous config while its save is in flight.
@@ -3453,11 +3461,12 @@ async function loadProvider() {
   box.innerHTML = `<label for="sourceType">剧本、分镜与提示词服务</label><select id="sourceType" data-change="source-changed"><option value="local">本地模型</option><option value="deepseek">DeepSeek 官方</option><option value="cloud">云端 · OpenAI 兼容接口</option></select>
     <div id="localArea">${actionBtn("scan-local", "自动查找本地模型", "search")}<div id="modelResults"></div></div>
     <div id="dsArea"><label for="dsModel">选择模型</label><select id="dsModel">${optionsHtml(DEEPSEEK_MODELS, "deepseek-flash")}</select><small>使用 DeepSeek 官方接口，按用量计费。<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></small></div>
-    <div id="customArea"><label for="modelURL">接口地址</label><input id="modelURL" autocomplete="off">
-    <label for="modelName">模型名称</label><input id="modelName"></div>
-    <div id="cloudArea"><label for="secret">API Key</label><input id="secret" type="password" autocomplete="new-password"><small>密钥由 Tela Studio 保存。更换接口会清除旧密钥，发送内容前会单独确认。</small></div>
+    <div id="customArea"><label for="modelURL">接口地址</label><div data-island data-input-id="modelURL"></div>
+    <label for="modelName">模型名称</label><div data-island data-input-id="modelName"></div></div>
+    <div id="cloudArea"><label for="secret">API Key</label><div data-island data-input-id="secret"></div><small>密钥由 Tela Studio 保存。更换接口会清除旧密钥，发送内容前会单独确认。</small></div>
     <div class="row modelActions"><button class="dark" data-action="save-provider">保存配置</button><button data-action="save-provider-test">保存并测试</button></div><small id="providerMsg" role="status"></small>`;
   box.addEventListener("input", () => { box.dataset.edited = "1"; }, { once: true });
+  glass.fields(box);
   $("#sourceType").value = providerType(configNow);
   sourceChanged();
   setProviderSaving(savingProvider);
@@ -3612,18 +3621,10 @@ function nodeActions(anchorEl, id) {
   const n = get(id);
   if (!n) return;
   dismissChoices();
-  choices.innerHTML =
-    (isGen(n) && n.path && /\.mp4$/i.test(n.path)
-      ? actionBtn("review-one", "AI 抽帧审片", "eye", { node: id })
-      : "") +
-    (isGen(n)
-      ? actionBtn("details-from-menu", "工作流细节", "sliders-horizontal", { node: id }) +
-        actionBtn("toggle-gate", n.gate ? "取消人工审核" : "托管时需人工审核", "user", { node: id })
-      : "") +
-    (n.k === "file" ? actionBtn("pick-from-menu", "更换素材", "upload", { node: id }) : "") +
-    originalLink(n) +
-    actionBtn("duplicate-node", "复制节点", "copy", { node: id }) +
-    actionBtn("remove-from-menu", "删除节点", "trash-2", { node: id });
+  glass.nodeMenu(choices, {
+    id, generator: isGen(n), review: Boolean(isGen(n) && n.path && /\.mp4$/i.test(n.path)),
+    gated: Boolean(n.gate), file: n.k === "file", url: n.url,
+  });
   icons();
   choices.hidden = false;
   choices.style.left =

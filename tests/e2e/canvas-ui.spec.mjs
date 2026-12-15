@@ -57,7 +57,7 @@ export async function runCanvasUiSuite({ base, chromePath }) {
       { nodes, theme },
     );
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    await page.waitForTimeout(600);
+    await page.waitForFunction(() => Boolean(window.telaCanvas));
     if (zoom !== 0.86) {
       await page.evaluate((z) => {
         const b = window.telaCanvas.getBoard();

@@ -2,17 +2,31 @@
   "name": "tela-canvas",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.14" },
+  "engines": {
+    "node": ">=22.14"
+  },
   "scripts": {
-    "check": "npm run lint && npm run typecheck && npm run test:js && node scripts/check.mjs",
-    "lint": "biome lint js scripts tests/e2e tests/js resize-test.cjs",
-    "typecheck": "node scripts/typecheck.mjs",
+    "check": "npm run build && npm run lint && npm run typecheck && npm run test:js && node scripts/check.mjs",
+    "lint": "biome lint js scripts tests/e2e tests/js resize-test.cjs ui/main.tsx",
+    "typecheck": "node scripts/typecheck.mjs && tsc -p ui",
     "test:js": "node --test --test-reporter=spec --experimental-test-coverage --test-coverage-include=**/js/*.js tests/js/*.test.mjs",
-    "test:e2e": "node tests/e2e/run.mjs && node resize-test.cjs --mock"
+    "test:e2e": "node tests/e2e/run.mjs && node resize-test.cjs --mock",
+    "build": "node scripts/build-ui.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "playwright-core": "1.66.0",
-    "typescript": "5.9.3"
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.3"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

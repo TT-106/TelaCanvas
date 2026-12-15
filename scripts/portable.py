@@ -17,6 +17,7 @@ RUNTIME = frozenset("""
 launch.py server.py host_identity.py process_supervisor.py setup_manager.py system_probe.py
 canvas_backups.py job_receipts.py engine_adapters.py media_cli.py media_workspace.py
 media_production.py render_planner.py assets/scene_build.py seed.json 托管工作手册.md
+liquid.js liquid.css LIQUID-GLASS-LICENSE.txt UI-LICENSES.txt
 index.html style.css skins.css nodes.css setup-ui.css shell-ui.css inspector.css icons.js LUCIDE-LICENSE.txt
 js/api.js js/app.js js/board-graph.js js/board-recovery-ui.js js/board-writer.js
 js/card-renderer.js js/consistency.js js/director-batch.js js/director.js js/engines.js
@@ -40,6 +41,10 @@ def runtime_at(commit: str) -> frozenset[str]:
     # Rollback must follow the allowlist at the requested revision. Extract the
     # literal as data, never import or execute historical packaging code.
     source = git("show", commit + ":scripts/portable.py").decode("utf8")
+    return parse_runtime(source)
+
+
+def parse_runtime(source: str) -> frozenset[str]:
     match = re.search(r'^RUNTIME = frozenset\("""(.*?)"""\.split\(\)\)$', source, re.M | re.S)
     if not match:
         raise ValueError("无法读取该提交的运行文件清单")

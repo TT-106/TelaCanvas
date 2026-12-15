@@ -1,0 +1,157 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./main.tsx";
+@source "./components/liquid-glass/glass-button.tsx";
+@source "./components/liquid-glass/glass-input.tsx";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Match the optical tint to the active palette, including user-defined toolbar colours. */
+:root[data-palette][data-theme] body {
+  --glass-tint: var(--toolbar);
+  --lens-line: light-dark(#ffffffcd, #ffffff24);
+  --lens-shadow: 0 1px 3px #1423430d, 0 14px 36px -15px light-dark(#20365e45, #000a);
+  --lens-edge: inset 0 1px 0 var(--lens-line);
+
+
+  & > header, & .canvasTools :is(nav, footer) {
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--toolbar) 78%, transparent);
+    border: 1px solid var(--lens-line);
+    box-shadow: var(--lens-edge), var(--lens-shadow);
+  }
+  & > header .headerOptics {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    overflow: clip;
+  }
+  & > header:has(.headerOptics[data-glass-ready]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: var(--lens-shadow);
+    backdrop-filter: none;
+  }
+  & > header button, & :is(#positions, #choices, #nodePicker) button {
+    border-radius: 18px;
+  }
+  & :is(header, .canvasTools, #positions, #nodePicker, #choices) button:not(.dark):hover {
+    background-color: color-mix(in srgb, var(--key) 12%, transparent);
+    color: var(--key);
+  }
+  & :is(aside, dialog, #emptyGuide .guideCard, #nodePicker, #positions, #choices, #backendHint) {
+    border-color: var(--surface-edge);
+    border-radius: 22px;
+    box-shadow: var(--lens-edge), var(--lens-shadow);
+  }
+  & :is(#positions, #nodePicker, #choices, #backendHint) {
+    background: var(--panel-glass);
+    backdrop-filter: var(--glass-blur);
+  }
+  & dialog::backdrop {
+    background: light-dark(#22345230, #050a145c);
+    backdrop-filter: blur(7px);
+  }
+  & #toast {
+    background: var(--ink);
+    color: var(--sheet);
+    border-radius: 24px;
+    border: none;
+  }
+  & :is(aside, dialog, .guideBtns) button:not([data-swatch]) {
+    border-radius: 16px;
+  }
+  & :is(dialog,aside) .title button.glassClose {
+    border-radius: 50%;
+    padding: 0;
+    background: var(--control-fill);
+    color: var(--ink);
+  }
+  & #preferences .prefTabs {
+    border-radius: 24px;
+    background: var(--control-fill);
+  }
+  & #preferences .prefTabs button {
+    position: relative;
+    isolation: isolate;
+    border-radius: 20px;
+  }
+  & #preferences .tabOptics {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+  & #preferences .prefTabs button:not(.active) .tabOptics { display: none; }
+  & #preferences .prefTabs button.active, & #preferences .active .tabOptics {
+    background: var(--sheet);
+    color: var(--key-text);
+  }
+  & :is(dialog, aside) :is(textarea, select, input:not([type=range],[type=checkbox],[type=color])) {
+    border-radius: 14px;
+  }
+  & dialog .glassField {
+    position: relative;
+    min-width: 0;
+    border-radius: 21px;
+    background: var(--control-fill);
+    color: var(--ink);
+    box-shadow: var(--lens-edge);
+  }
+  & dialog:is(#preferences,#writer) .glassField :is(input,select), & #preferences :is(#appearance,#provider) .glassField :is(input,select) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    margin: 0;
+    width: 100%;
+    border-radius: inherit;
+  }
+  & dialog .glassField:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  & dialog:is(#preferences,#writer) .glassField :is(input,select):focus { outline: none; }
+  & #writer .glassField {flex: 1;}
+  & #preferences .glassField, & #preferences .prefTabs button {
+    overflow: clip;
+  }
+  & #preferences .title .glassClose {border-radius: 50%;}
+  & #preferences #provider .glassField input {padding-inline: 0;}
+}
+
+:root[data-palette=graphite]:not([data-custom-canvas]) body #view:not([data-plain])::before {
+  background:
+    radial-gradient(ellipse at 6% 0%, light-dark(#94cffa70,#17457085), transparent 56%),
+    radial-gradient(ellipse at 100% 10%, light-dark(#d9c9ff73,#42346a75), transparent 54%),
+    radial-gradient(ellipse at 54% 110%, light-dark(#a4e5de59,#11505359), transparent 59%);
+}
+:root[data-theme][data-palette=graphite] body #view #cards article {
+  border-radius: 24px;
+  border-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  box-shadow: var(--lens-edge), var(--lens-shadow);
+}
+:root[data-theme][data-palette] body #view #cards article {
+  & :is(.media, .drop, .pictures, .fileUnavailable) {border-radius: 16px;}
+  & :is(.title, .row, .promptTools) button {border-radius: 18px;}
+  & .run {box-shadow: var(--lens-edge), 0 4px 12px -5px var(--key);}
+  & .port {box-shadow: 0 2px 5px #14234326;}
+}
+
+:root[data-custom-toolbar][data-theme][data-palette] body {
+  & > header, & .canvasTools :is(nav,footer)[data-glass-host] {background:var(--toolbar)!important;}
+  & .headerOptics, & .canvasTools :is(nav,footer) > canvas {display:none;}
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root[data-theme][data-palette] body {
+    & [data-glass-host] > canvas {display:none;}
+    & > header, & :is(nav,footer)[data-glass-host] {background:var(--toolbar)!important;}
+    & #view #cards article {background:var(--node);}
+    & #toast {background:var(--ink)!important;}
+    & :is(dialog,aside) .glassField, & .glassClose {background:var(--control-fill)!important;}
+    & #preferences .prefTabs button.active {background:var(--sheet)!important;}
+    & .canvasTools nav > button.dark {background:var(--action)!important;}
+  }
+}

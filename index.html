@@ -14,37 +14,9 @@
   <link rel="stylesheet" href="setup-ui.css" />
   <link rel="stylesheet" href="shell-ui.css" />
   <link rel="stylesheet" href="inspector.css" />
+  <link rel="stylesheet" href="liquid.css" />
   <script src="icons.js"></script>
-  <header>
-    <b class="logo">
-      <svg width="28" height="28" viewBox="0 0 28 28">
-        <rect width="28" height="28" rx="8" fill="#111111" />
-        <path
-          d="M6 9h17M10 13h10M15 10l-4 11"
-          stroke="white"
-          stroke-width="2.8"
-        /></svg
-      >Tela</b
-    ><span class="sep"></span
-    ><button id="boards" data-action="toggle-boards"></button>
-    <button id="saved" class="saveState" data-action="retry-save" title="画布保存在当前浏览器">本地保存</button>
-    <button title="素材库" aria-controls="vault" aria-label="素材库" data-action="open-lib">
-      <i data-lucide="folder-open"></i><span class="commandText">素材库</span>
-    </button>
-    <div class="sp"></div>
-    <button title="导演" aria-label="导演" data-action="director-home">
-      <i data-lucide="clapperboard"></i><span class="commandText">导演</span>
-    </button>
-    <button title="历史" aria-label="历史" data-action="history-panel">
-      <i data-lucide="history"></i><span class="commandText">历史</span>
-    </button>
-    <span class="sep"></span>
-    <button data-action="services" id="health">服务</button>
-    <button id="stats" aria-label="设备监控" data-action="hardware">正在读取设备…</button>
-    <button title="全局设置" aria-label="全局设置" data-action="preferences">
-      <i data-lucide="settings"></i>
-    </button>
-  </header>
+  <header></header>
   <main id="view">
     <div class="decoration" aria-hidden="true">
       <div class="signature"><b>21</b>蓝图 <span> / TELA</span></div>
@@ -82,52 +54,12 @@
     <section id="importIssues" aria-label="导入未完成" hidden></section>
   </div>
   <div class="canvasTools">
-  <nav aria-label="画布工具栏">
-    <button class="dark" title="添加节点" aria-label="添加节点" data-action="menu" popovertarget="nodePicker">
-      <i data-lucide="plus"></i><span class="dockLabel">添加节点</span></button
-    ><button title="导入素材" aria-label="导入素材" data-action="add" data-arg="file">
-      <i data-lucide="image-plus"></i><span class="dockLabel">导入素材</span></button
-    ><button title="添加提示词" aria-label="添加提示词" data-action="add" data-arg="text">
-      <i data-lucide="type"></i><span class="dockLabel">提示词</span>
-    </button>
-    <hr />
-    <button title="撤销 (Ctrl+Z)" aria-label="撤销" data-action="undo"><i data-lucide="undo-2"></i><span class="dockLabel">撤销</span></button
-    ><button title="重做 (Ctrl+Y)" aria-label="重做" data-action="redo"><i data-lucide="redo-2"></i><span class="dockLabel">重做</span></button
-    ><button title="整理画布" aria-label="整理画布" data-action="layout">
-      <i data-lucide="layout-dashboard"></i>
-    </button>
-    <hr />
-    <button title="生成结果" aria-label="生成结果" data-action="history-panel">
-      <i data-lucide="gallery-vertical-end"></i><span class="dockLabel">生成结果</span>
-    </button>
-    <button
-      id="dock"
-      title="工具栏位置"
-      aria-label="工具栏位置"
-      aria-controls="positions"
-      aria-expanded="false"
-    >
-      <i data-lucide="settings-2"></i><span class="dockLabel">换边</span>
-    </button>
-    <div id="positions" hidden>
-      <small>工具栏位置</small>
-      <button data-side="top">上方</button>
-      <button data-side="bottom">下方</button>
-      <button data-side="left">左侧</button>
-      <button data-side="right">右侧</button>
-    </div>
-  </nav>
+  <nav aria-label="画布工具栏"></nav>
   <div id="hint">
     <span>双击或右键添加节点　·　拖动画布平移</span>
     <span>Ctrl 拖框多选　·　拖动端口连线</span>
   </div>
-  <footer>
-    <button aria-label="缩小" data-action="zoom" data-arg="0.85">−</button><button title="恢复到 100%" data-action="actual-size" id="scale"></button
-    ><button aria-label="放大" data-action="zoom" data-arg="1.18">＋</button
-    ><button title="适应画布" aria-label="适应画布" data-action="fit">
-      <i data-lucide="maximize"></i>
-    </button>
-  </footer>
+  <footer></footer>
   </div>
   <section id="nodePicker" popover aria-label="添加节点"></section>
   <aside hidden></aside>

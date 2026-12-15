@@ -61,8 +61,19 @@ class PortableTests(unittest.TestCase):
             if not name.startswith("js/"):
                 self.assertIn("/" + name, STATIC_ROOT_FILES, "请同步更新 server.py 的静态文件清单")
 
+    def test_worktree_glass_assets_are_distributable(self):
+        self.assertIn('from "../liquid.js"', (ROOT / "js/app.js").read_text(encoding="utf8"))
+        self.assertIn('href="liquid.css"', (ROOT / "index.html").read_text(encoding="utf8"))
+        for name in ("liquid.js", "liquid.css", "LIQUID-GLASS-LICENSE.txt", "UI-LICENSES.txt"):
+            self.assertIn(name, portable.RUNTIME)
+            self.assertGreater((ROOT / name).stat().st_size, 0)
+            if not name.endswith(".txt"):
+                self.assertIn("/" + name, STATIC_ROOT_FILES)
+
     def test_rollback_uses_historical_allowlist(self):
-        self.assertEqual(portable.runtime_at(self.commit), portable.RUNTIME)
+        # A developer checkout may already have a different manifest from the archive.
+        self.assertEqual(portable.runtime_at(self.commit), frozenset(portable.sources(self.commit)))
+        self.assertEqual(portable.parse_runtime(Path(portable.__file__).read_text(encoding="utf8")), portable.RUNTIME)
         with patch.object(portable, "RUNTIME", portable.RUNTIME | {"README.md"}):
             self.assertEqual(portable.verify(self.path), (self.commit, self.payload))
             portable.unpack(self.path, self.base / "回滚")
