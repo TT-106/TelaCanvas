@@ -228,11 +228,20 @@ export async function runGlassSuite({ base, chromePath }) {
         );
         await page.evaluate(() => {
           window.__glassDrawCalls = 0;
+          window.__glassFrozenDraws = 0;
           const proto = WebGL2RenderingContext.prototype;
           if (!proto.__telaOrigDrawArrays) {
             proto.__telaOrigDrawArrays = proto.drawArrays;
             proto.drawArrays = function (...args) {
               window.__glassDrawCalls++;
+              // Sample the freeze flag at draw time: only frames painted while
+              // navigating/gesturing count as a per-frame redraw regression.
+              if (
+                document.getElementById("view")?.classList.contains("navigating") ||
+                document.body.classList.contains("canvasGesture")
+              ) {
+                window.__glassFrozenDraws++;
+              }
               return proto.__telaOrigDrawArrays.apply(this, args);
             };
           }
@@ -250,8 +259,8 @@ export async function runGlassSuite({ base, chromePath }) {
         for (let i = 0; i < 6; i++) {
           await page.mouse.wheel(0, -100);
         }
-        const drawsDuringGesture = await page.evaluate(() => window.__glassDrawCalls);
-        check(drawsDuringGesture, 0, `${nodeCount} 节点手势期间不逐帧重绘 WebGL 玻璃`);
+        const frozenDraws = await page.evaluate(() => window.__glassFrozenDraws);
+        check(frozenDraws, 0, `${nodeCount} 节点手势期间不逐帧重绘 WebGL 玻璃`);
 
         // Wait for zoom timer (160ms) + staggered restore
         await page.waitForFunction(

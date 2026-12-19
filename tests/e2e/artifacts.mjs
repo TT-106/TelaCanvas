@@ -41,17 +41,24 @@ function table(headers, rows) {
     .join("\n");
 }
 
-// Compose artifacts/index.md from the actual results of this run.
-export async function writeIndex({ base, baselineBase, existing, storage, visual, startedAt }) {
+// A skipped prerequisite (for example a checkout without the 5d43e7f object)
+// is surfaced as PASS（S01 SKIP）instead of hiding the missing coverage.
+function visualResult(visual) {
+  if ((visual?.failures || []).length) return "FAIL";
+  const skipped = (visual?.screenshots || []).filter((s) => s.status === "SKIP").map((s) => s.id);
+  return skipped.length ? `PASS（${skipped.join("、")} SKIP）` : "PASS";
+}
+
+export async function writeIndex({ base, baselineBase, existing, storage, visual, startedAt, failures: runFailures }) {
   const coverage = storage?.evidence || [];
-  const failures = [...(storage?.failures || []), ...(visual?.failures || [])];
+  const failures = runFailures || [...(storage?.failures || []), ...(visual?.failures || [])];
   const lines = [
     "# 画布 E2E 与视觉验证",
     "",
     `- 运行时间：${startedAt || new Date().toISOString()}`,
     "- S01 对照基线 `5d43e7f62a8a28ac77d6ac5360cf7e29110503b6`",
     `- 应用地址：${base}`,
-    `- 修复前基线地址：${baselineBase || "未提供（S01 失败）"}`,
+    `- 修复前基线地址：${baselineBase || "未提供（S01 记为 SKIP）"}`,
     `- 浏览器：${visual?.browserVersion || "Google Chrome (真实 headless)"}`,
     "",
     "## 用例汇总",
@@ -61,7 +68,7 @@ export async function writeIndex({ base, baselineBase, existing, storage, visual
       [
         ["画布、任务、多页与备份", existing?.cases ?? 0, existing?.assertions ?? 0, existing?.failed ? "FAIL" : "PASS"],
         ["新增 E01–E12", storage?.counts?.cases ?? 0, storage?.counts?.assertions ?? 0, (storage?.failures || []).length ? "FAIL" : "PASS"],
-        ["视觉 S01–S10", visual?.counts?.cases ?? 0, visual?.counts?.assertions ?? 0, (visual?.failures || []).length ? "FAIL" : "PASS"],
+        ["视觉 S01–S10", visual?.counts?.cases ?? 0, visual?.counts?.assertions ?? 0, visualResult(visual)],
       ],
     ),
     "",

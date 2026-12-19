@@ -96,34 +96,48 @@ export async function runVisualSuite({ base, baselineBase, chromePath }) {
 
   const capture = (page, file) => page.screenshot({ path: artifactPath(`screenshots/${file}`) });
 
+  // A case whose prerequisites are absent from this checkout is reported as
+  // SKIP instead of FAIL, so the rest of the browser gate still runs.
+  class SkipCase extends Error {}
+  const skip = (reason) => {
+    throw new SkipCase(reason);
+  };
+
   async function shot(id, file, title, run) {
     const before = counts.assertions;
     const errors = [];
     let failure = null;
+    let skipped = "";
     let detail = "";
     try {
       detail = await run(errors);
       if (!detail) throw new Error("缺少证据说明");
     } catch (error) {
-      failure = error;
+      if (error instanceof SkipCase) skipped = error.message;
+      else failure = error;
     }
     counts.cases += 1;
     const pageErrors = errors.filter((e) => e.startsWith("pageerror"));
-    if (!failure && pageErrors.length) failure = new Error(`页面异常：${pageErrors.join(" | ")}`);
+    if (!failure && !skipped && pageErrors.length) {
+      failure = new Error(`页面异常：${pageErrors.join(" | ")}`);
+    }
     screenshots.push({
       id,
-      file: failure ? "" : file,
+      file: failure || skipped ? "" : file,
       title,
-      evidence: detail || (failure ? failure.message : ""),
-      status: failure ? "FAIL" : "PASS",
+      evidence: skipped || detail || (failure ? failure.message : ""),
+      status: skipped ? "SKIP" : failure ? "FAIL" : "PASS",
     });
-    console.log(`${failure ? "FAIL" : "PASS"} ${id} ${title} · ${counts.assertions - before} assertions`);
+    console.log(
+      `${skipped ? "SKIP" : failure ? "FAIL" : "PASS"} ${id} ${title} · ${counts.assertions - before} assertions`,
+    );
+    if (skipped) console.log(`  ${skipped}`);
     if (failure) failures.push({ id, message: failure.message });
   }
 
   try {
     await shot("S01", "S01-baseline-corrupted.png", "修复前 5d43e7f：损坏存档被默认画布覆盖", async (errors) => {
-      if (!baselineBase) throw new Error("未提供 TELA_E2E_BASELINE_ROOT，无法运行未打补丁基线");
+      if (!baselineBase) skip("缺少 5d43e7f 基线对象；设置 TELA_E2E_BASELINE_ROOT 或使用完整 Git 历史后重跑");
       const { context, page } = await open(baselineBase, { seedRaw: CORRUPT_JSON, theme: "light" }, errors);
       try {
         await page.waitForFunction(() => document.querySelectorAll("#cards article").length > 0, null, {

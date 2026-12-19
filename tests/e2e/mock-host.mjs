@@ -19,10 +19,26 @@ const MIME = {
   ".png": "image/png",
 };
 
+// The pre-recovery UI is read from Git history. Shallow clones and single-commit
+// bundles do not contain it, so the baseline is optional instead of fatal.
+export const BASELINE_REVISION = "5d43e7f62a8a28ac77d6ac5360cf7e29110503b6";
+
+export function canLoadBaseline() {
+  try {
+    execFileSync("git", ["cat-file", "-e", `${BASELINE_REVISION}^{tree}`], {
+      cwd: defaultRoot,
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Keep the pre-recovery UI in memory. Only tracked frontend files are read,
 // never arbitrary request data, user storage, or model files.
 function baselineFiles() {
-  const revision = "5d43e7f62a8a28ac77d6ac5360cf7e29110503b6";
+  const revision = BASELINE_REVISION;
   const git = (...args) => execFileSync("git", args, { cwd: defaultRoot });
   const names = git("ls-tree", "-r", "--name-only", revision)
     .toString().split(/\r?\n/).filter((name) => /^(?:index\.html|[^/]+\.css|icons\.js|js\/.+\.js)$/.test(name));
@@ -31,7 +47,7 @@ function baselineFiles() {
 
 export function createMockHost({ root: rootOption = "", baseline = false } = {}) {
   const root = rootOption ? path.resolve(rootOption) : defaultRoot;
-  const snapshot = baseline && !rootOption ? baselineFiles() : null;
+  const snapshot = baseline && !rootOption && canLoadBaseline() ? baselineFiles() : null;
   const state = {
     polls: 0,
     generateCalls: 0,
