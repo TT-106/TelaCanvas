@@ -3192,18 +3192,18 @@ function floatStats(open) {
   }
   let pos = null;
   try {
-    const parsed = JSON.parse(localStorage.monitorPos || "null");
+    const parsed = JSON.parse(readPref("monitorPos", "null"));
     if (
       Array.isArray(parsed) &&
       parsed.length === 2 &&
       parsed.every((v) => typeof v === "number" && Number.isFinite(v))
     ) {
       pos = parsed;
-    } else if (localStorage.monitorPos) {
-      localStorage.removeItem("monitorPos");
+    } else if (safeStorage?.getItem("monitorPos")) {
+      safeStorage.removeItem("monitorPos");
     }
   } catch {
-    localStorage.removeItem("monitorPos");
+    // 存储不可用时保留默认位置，位置偏好是可选增强。
   }
   move(...(pos || [vault.hidden ? 18 : innerWidth - box.offsetWidth - 20, 145]));
   const bar = box.firstElementChild;
@@ -3217,7 +3217,7 @@ function floatStats(open) {
     const onLost = () => {
       bar.removeEventListener("pointermove", onMove);
       bar.removeEventListener("lostpointercapture", onLost);
-      localStorage.monitorPos = JSON.stringify([box.offsetLeft, box.offsetTop]);
+      writePref("monitorPos", JSON.stringify([box.offsetLeft, box.offsetTop]));
     };
     bar.addEventListener("pointermove", onMove);
     bar.addEventListener("lostpointercapture", onLost);
@@ -4454,8 +4454,12 @@ document.addEventListener("change", async (e) => {
     case "edit-lora": return editLora(nodeId, Number(idx), prop, target.value);
     case "set-theme": return setTheme(target.value);
     case "liquid-glass": return setLiquidGlass(target.value === "on");
-    case "toggle-art": rootUI.dataset.art = localStorage.telaArt = target.checked ? "on" : "off"; return;
-    case "dock-side": localStorage.telaDock = target.value; return dockToolbar(target.value);
+    case "toggle-art": {
+      rootUI.dataset.art = target.checked ? "on" : "off";
+      writePref("telaArt", rootUI.dataset.art);
+      return;
+    }
+    case "dock-side": writePref("telaDock", target.value); return dockToolbar(target.value);
     case "grab-mode": writePref("grabMode", target.value); return draw();
     case "bg-mode": return background(target.value);
     case "paint-one": return paintOne(prop, target.value);
