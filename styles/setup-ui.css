@@ -27,6 +27,12 @@
 #preferences .prefTabs button {
   color: var(--muted);
   font-size: var(--pref-text);
+  /* Keep the tab bar one line tall: bold active labels such as「Tela Studio」
+     otherwise wrap at narrow widths and shift the whole dialog by a line. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 :root #preferences .prefTabs .active {
   background: var(--sheet);
