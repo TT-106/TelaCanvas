@@ -85,7 +85,7 @@ export async function writeIndex({ base, baselineBase, existing, storage, visual
       ["编号", "文件", "场景", "关键证据"],
       (visual?.screenshots || []).map((s) => [
         s.id,
-        `[${s.file}](screenshots/${s.file})`,
+        s.file ? `[${s.file}](screenshots/${s.file})` : "—",
         s.title,
         s.evidence || "—",
       ]),
